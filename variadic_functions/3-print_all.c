@@ -5,66 +5,70 @@
 #include "variadic_functions.h"
 
 /**
+ * print_separator - prints separator when needed
+ * @printed: indicates if a value was printed
+ */
+static void print_separator(int *printed)
+{
+	if (*printed)
+		printf(", ");
+	*printed = 1;
+}
+
+/**
+ * print_string - prints a string or (nil)
+ * @str: string to print
+ */
+static void print_string(char *str)
+{
+	if (str == NULL)
+	{
+		printf("(nil)");
+		return;
+	}
+	printf("%s", str);
+}
+
+/**
  * print_all - prints anything according to the format
  * @format: list of types of arguments
  */
 void print_all(const char * const format, ...)
 {
 	va_list args;
-	int i = 0, printed = 0, valid;
-	char type, c, *str;
+	unsigned int i = 0;
+	int printed = 0;
+	char c;
 	int num;
 	double f;
+	char *str;
 
 	va_start(args, format);
 
 	while (format != NULL && format[i] != '\0')
 	{
-		type = format[i];
-		valid = 1;
-
-		switch (type)
+		switch (format[i])
 		{
 		case 'c':
+			print_separator(&printed);
 			c = va_arg(args, int);
+			printf("%c", c);
 			break;
 		case 'i':
+			print_separator(&printed);
 			num = va_arg(args, int);
+			printf("%d", num);
 			break;
 		case 'f':
+			print_separator(&printed);
 			f = va_arg(args, double);
+			printf("%f", f);
 			break;
 		case 's':
+			print_separator(&printed);
 			str = va_arg(args, char *);
+			print_string(str);
 			break;
-		default:
-			valid = 0;
-		}
-
-		if (valid)
-		{
-			if (printed)
-				printf(", ");
-
-			switch (type)
-			{
-			case 'c':
-				printf("%c", c);
-				break;
-			case 'i':
-				printf("%d", num);
-				break;
-			case 'f':
-				printf("%f", f);
-				break;
-			case 's':
-				if (str == NULL)
-					printf("(nil)");
-				else
-					printf("%s", str);
-				break;
-			}
-			printed = 1;
 		}
 		i++;
 	}
